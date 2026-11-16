@@ -4,7 +4,7 @@
 FROM gcr.io/etcd-development/etcd:v3.7.3 AS etcd
 
 # https://hub.docker.com/_/ubuntu
-FROM ubuntu:resolute-20261024.1
+FROM ubuntu:resolute-20261105.1
 LABEL maintainer="https://github.com/lwmacct"
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TARGETARCH
