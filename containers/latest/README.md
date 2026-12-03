@@ -11,6 +11,7 @@
 - `act`: `x86_64` vs `arm64`
 - `yq`: `yq_linux_amd64` vs `yq_linux_arm64`
 - Go: `linux-amd64` vs `linux-arm64`
+- TinyGo: `linux-amd64` vs `linux-arm64`
 - `uv`: `x86_64` vs `aarch64`
 - `etcdctl`: 现有 arm64 Dockerfile 使用 `v3.6.11-arm64`，但 `gcr.io/etcd-development/etcd:v3.6.11` 本身已经包含 `linux/amd64` 和 `linux/arm64`
 

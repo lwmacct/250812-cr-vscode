@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
 # https://github.com/etcd-io/etcd
-FROM gcr.io/etcd-development/etcd:v3.7.3 AS etcd
+FROM gcr.io/etcd-development/etcd:v3.7.4 AS etcd
 
 # https://hub.docker.com/_/ubuntu
-FROM ubuntu:resolute-20261105.1
+FROM ubuntu:resolute-20261123
 LABEL maintainer="https://github.com/lwmacct"
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TARGETARCH
@@ -193,6 +193,21 @@ RUN_EOF
 
 RUN <<'RUN_EOF'
 set -eux
+echo "安装 TinyGo https://tinygo.org/getting-started/install/linux/"
+case "$TARGETARCH" in
+  amd64|arm64) _arch="$TARGETARCH" ;;
+  *) echo "unsupported TARGETARCH=$TARGETARCH" >&2; exit 1 ;;
+esac
+_tinygo_version=$(curl -sSL https://api.github.com/repos/tinygo-org/tinygo/releases/latest | jq -r '.tag_name' | sed 's/^v//')
+echo "获取到 TinyGo 最新版本: $_tinygo_version"
+curl -fsSL "https://github.com/tinygo-org/tinygo/releases/download/v${_tinygo_version}/tinygo${_tinygo_version}.linux-${_arch}.tar.gz" \
+  | tar -xz -C /usr/local/
+ln -sf /usr/local/tinygo/bin/tinygo /usr/local/bin/tinygo
+PATH="/usr/local/go/bin:$PATH" tinygo version
+RUN_EOF
+
+RUN <<'RUN_EOF'
+set -eux
 echo "安装 ruby-full"
 apt-get update
 apt-get install -y --no-install-recommends ruby-full
@@ -231,7 +246,7 @@ mv /tmp/uv-${_arch}-unknown-linux-gnu/uvx /usr/local/bin/uvx
 chmod +x /usr/local/bin/uv /usr/local/bin/uvx
 rm -rf /tmp/uv-${_arch}-unknown-linux-gnu
 uv venv /opt/venv --system-site-packages
-uv pip install --python /opt/venv/bin/python --upgrade pip pre_commit black isort ruff rich textual mcp-proxy md-toc litecli sqlite-utils sqlite-web
+uv pip install --python /opt/venv/bin/python --upgrade pip pre_commit black isort ruff rich textual mcp-proxy md-toc litecli sqlite-utils sqlite-web esptool
 /opt/venv/bin/pip config set global.index-url https://mirrors.ustc.edu.cn/pypi/simple
 uv -V
 echo
@@ -269,7 +284,7 @@ rm -f /etc/apt/ubuntu.sources.origin
 cat /etc/apt/sources.list.d/ubuntu.sources
 RUN_EOF
 
-ENV PATH=/root/.local/bin:/usr/local/go/bin:/opt/venv/bin:/opt/fluent-bit/bin:/root/go/bin:$PATH
+ENV PATH=/root/.local/bin:/usr/local/go/bin:/usr/local/tinygo/bin:/opt/venv/bin:/opt/fluent-bit/bin:/root/go/bin:$PATH
 ENV TZ=Asia/Shanghai
 ENV IS_SANDBOX=1
 ENV UV_LINK_MODE=copy
