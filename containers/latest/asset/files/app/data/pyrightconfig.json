@@ -12,9 +12,20 @@
     "**/tmp",
     "**/temp",
     "**/cache",
+    "**/.cache",
     "**/venv",
     "**/.venv",
+    "**/site-packages",
+    "**/__pypackages__",
+    "**/.eggs",
+    "**/*.egg-info",
     "**/.git",
-    "**/*.egg-info"
+    "**/.mypy_cache",
+    "**/.pytest_cache",
+    "**/.ruff_cache",
+    "**/.tox",
+    "**/.nox",
+    "**/htmlcov",
+    "**/.local"
   ]
 }
