@@ -81,7 +81,7 @@ apt-get install -y --no-install-recommends \
   libgtk-3-dev libgtk-4-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev libwebkit2gtk-4.1-dev \
   file strace ltrace valgrind netcat-openbsd uuid-runtime \
   git-lfs cron direnv shellcheck fzf zfsutils-linux xxd shfmt bats \
-  zsh redis-tools postgresql-client pgloader openssh-client kcat librdkafka1 sqlite3 \
+  zsh redis-tools pgloader openssh-client kcat librdkafka1 sqlite3 \
   xarclock xvfb x11vnc dbus-x11 \
   dnsutils \
   asciinema ffmpeg \
@@ -89,6 +89,21 @@ apt-get install -y --no-install-recommends \
   umoci skopeo cpio rpm2cpio
 apt-get clean
 rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+RUN_EOF
+
+RUN <<'RUN_EOF'
+set -eux
+echo "安装 PostgreSQL 19 客户端 https://www.postgresql.org/download/linux/ubuntu/"
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /etc/apt/keyrings/pgdg.asc
+chmod a+r /etc/apt/keyrings/pgdg.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/pgdg.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo "$VERSION_CODENAME")-pgdg main" | tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+apt-get update
+apt-get install -y --no-install-recommends postgresql-client-19
+rm -rf /etc/apt/sources.list.d/pgdg.list /etc/apt/keyrings/pgdg.asc
+apt-get clean
+rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+psql --version
 RUN_EOF
 
 RUN <<'RUN_EOF'
