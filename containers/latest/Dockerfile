@@ -196,6 +196,7 @@ ARG GOPROXY=https://goproxy.cn,direct
 ARG GO111MODULE=on
 RUN <<'RUN_EOF'
 set -eux
+echo "UPDATE 2026-12-13 12:37:23"
 echo "安装 Golang https://go.dev/dl/"
 case "$TARGETARCH" in
   amd64|arm64) _arch="$TARGETARCH" ;;
